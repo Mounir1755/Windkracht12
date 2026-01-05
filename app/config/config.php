@@ -9,7 +9,7 @@ class Database {
     private $host = 'localhost';       // De server waar je database draait (bij lokaal testen is dit vaak gewoon 'localhost')
     private $dbname = 'windkracht12db';// De naam van je database
     private $user = 'root';            // De gebruikersnaam om in te loggen op de database
-    private $pass = 'Mounir030!?x123';                // Het wachtwoord van de databasegebruiker (hier leeg, dus geen wachtwoord)
+    private $pass = '########';                // Het wachtwoord van de databasegebruiker (hier leeg, dus geen wachtwoord)
 
     // Dit zijn variabelen voor PDO (de databaseverbinding en query)
     private $dbh;   // Database handler, dit is de daadwerkelijke connectie
