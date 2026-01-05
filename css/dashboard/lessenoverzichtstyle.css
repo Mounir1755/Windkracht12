@@ -1,0 +1,122 @@
+
+/* Begin fonts */
+.titel {
+    font-family: "Alfa Slab One", serif;
+    color: #00204A !important;
+    font-weight: 400;
+    font-style: normal;
+    letter-spacing: 3px;
+}
+
+.paragraaf {
+    font-family: "Roboto", sans-serif;
+    color: #00204A !important;
+    font-optical-sizing: auto;
+    font-weight: 300;
+    font-style: normal;
+    font-variation-settings:
+      "wdth" 100;   
+    letter-spacing: 3px;
+
+}
+
+.footer .paragraaf {
+    font-family: "Roboto", sans-serif;
+    color: white !important;
+    font-optical-sizing: auto;
+    font-weight: 300;
+    font-style: normal;
+    font-variation-settings:
+      "wdth" 100;   
+    letter-spacing: 3px;
+
+}
+/* Eind fonts */
+thead {
+    border: solid 2px #00204A;
+}
+
+tr {
+    border-top: solid 2px #00204A;
+}
+
+.betaald {
+    color: #007704 !important;
+}
+
+.niet-betaald {
+    color: #FF0000 !important;
+}
+
+.btn {
+    background-color: transparent;
+    color: #00204A;
+    border-radius: 0;
+    border: 2px solid #00204A;
+    font-size: 1rem; 
+    cursor: pointer;
+}
+
+.btn:hover {
+    background-color: #00204A;
+    color: #ffffff !important;
+    border-radius: 5px;
+}
+
+a {
+    text-decoration: none;
+}
+@media only screen and (max-width: 767px) {
+    /* Begin fonts */
+    .titel {
+        font-family: "Alfa Slab One", serif;
+        color: #00204A !important;
+        font-weight: 400;
+        font-style: normal;
+        font-size: 18px;
+        letter-spacing: 0px;
+    }
+
+    .paragraaf {
+        font-family: "Roboto", sans-serif;
+        color: #00204A !important;
+        font-optical-sizing: auto;
+        font-weight: 300;
+        font-style: normal;
+        font-variation-settings:
+        "wdth" 100;
+        font-size: 14px;
+        letter-spacing: 0px;
+    }
+    
+    .footer .paragraaf {
+        font-family: "Roboto", sans-serif;
+        color: white !important;
+        font-optical-sizing: auto;
+        font-weight: 300;
+        font-style: normal;
+        font-variation-settings:
+        "wdth" 100;   
+        letter-spacing: 0px;
+    }
+    /* Eind fonts */
+
+    /* Eind fonts */
+    thead {
+        border: solid 2px #00204A;
+    }
+
+    tr {
+        border-top: solid 2px #00204A;
+    }
+
+    .betaald {
+        color: #007704 !important;
+    }
+
+    .niet-betaald {
+        color: #FF0000 !important;
+    }
+
+}
+

@@ -1,0 +1,127 @@
+
+banner {
+    position: relative;
+}
+
+.banner_img {
+    width: 100%;
+    height: 600px;
+    object-fit: cover;
+    display: block;
+}
+
+.banner_text {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: white;
+    text-align: center;
+    font-weight: bold;
+}
+
+.golf_img {
+    position: absolute;
+    bottom: -20px;
+    left: 0;
+    width: 100%;
+    height: 150px;
+    object-fit: fill;
+    z-index: 1;
+}
+
+.content-block {
+    position: relative;
+    width: 100%;
+    height: 400px;
+    background-color: #1A3F69; 
+    z-index: 0;
+}
+
+.block-content {
+    position: absolute;
+    top: 50%;
+    left: 50%; 
+    transform: translate(-50%, -50%);
+    text-align: center;
+    color: white;
+}
+.blok-titel {
+    font-size: 2rem;
+    margin-bottom: 20px;
+}
+
+.blok-knop {
+    background-color: transparent;
+    color: white;
+    border: none;
+    border: 2px solid #7BD6F5;
+    padding: 10px 20px;
+    font-size: 1rem; 
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+.blok-knop:hover {
+    background-color: #004080;
+} 
+
+.golf_img.flipped {
+    position: relative;
+    width: 100%;
+    height: 150px;
+    object-fit: fill;
+    transform: scaleY(-1);
+    margin-top: -1px;
+    margin-top: -25px;
+}
+
+.instructeur_img {
+    width: 100%;
+    height: 500px;
+    border-radius: 10px;
+    object-fit: cover;
+    display: block;
+}
+
+.knop {
+    background-color: transparent;
+    color: #00204A;
+    border: none;
+    border: 2px solid #7BD6F5;
+    padding: 10px 20px;
+    font-size: 1rem; 
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+.knop:hover {
+    background-color: #004080;
+    color: white;
+} 
+
+.kitesurf_img {
+    width: 100%;
+    height: auto;
+    border-radius: 10px;
+    object-fit: cover;
+    box-shadow: 0 10px 15px rgba(0, 0, 0, 0.2);
+}
+
+/* Mobiel Css */
+@media only screen and (max-width: 767px) {
+    .instructeur_img {
+        position: relative;
+        top: -45px;
+        width: 100%;
+        height: auto;
+        border-radius: 0px;
+        object-fit: cover;
+        box-shadow: 0 10px 15px rgba(0, 0, 0, 0.2);
+    }
+    .kitesurf_img {
+        border-radius: 0px;
+        margin-bottom: 20px;
+    }
+
+}

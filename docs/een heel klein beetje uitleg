@@ -1,0 +1,242 @@
+ik weet dat wanneer het mijn beurt is ik fouten ga maken bij het uitleggen van mijn code dus doe ik het hier alvast.
+
+Eerst wil ik zeggen dat ik de mvc van een youtube filmpje heb, ik vindt deze mvc dingetje makkelijker dan die van meneer arjan
+**Linkje video:** https://www.youtube.com/watch?v=lSVGLzGBEe0
+als de docent zegt je kan de config niet uitleggen zeg ik: "ik had dat van arjan ook niet uit kunnen leggen."
+
+# CONTROLLER UITLEG:
+
+## PHP Mailer
+
+ergen helemaal bovenin het bestand zie je dit:
+
+```php
+require '../vendor/autoload.php';
+        //These must be at the top of your script, not inside a function
+        use PHPMailer\PHPMailer\PHPMailer;
+        use PHPMailer\PHPMailer\SMTP;
+        use PHPMailer\PHPMailer\Exception;
+```
+
+dit is voor het kunnen sturen van emailtje bij het maken van een reservering als dit er niet werkt deze code hieronder niet:
+
+```php
+    $mail = new PHPMailer(true);
+    $mail->isSMTP();  
+    $mail->SMTPAuth = true;  
+    $mail->Host = 'smtp.gmail.com'; 
+    $mail->Username = 'windkracht12test@gmail.com';                     
+    $mail->Password = 'hate fdra zhfy lksp';
+    $mail->SMTPSecure = "tls"; 
+    $mail->Port = 587
+    $mail->setFrom('windkracht12test@gmail.com', 'Terance Olieslager');
+    $mail->addAddress($_SESSION['emailadres'], $_SESSION['naam']);
+    $mail->isHTML(true);
+    $mail->Subject = 'bevesteging reservering';
+    $mail->Body = 'Je hebt een les reservering gemaakt voor<br>' . $data['datum_reservering'] . ' om ' . $data['tijd_reservering'] . '<br> in ' . $da['locatie_id'] . '<br>, deze zal bevestigd worden na de betaling van ' . $data['totaal_bedrag'] . ' naar de <bold>iban: NL00INGB0000000000 bold>onder vermelding van je naam en de datum van de les.'
+    $mail->send();
+```
+
+## Registreren:
+
+Eerst wordt de ingevoerde data uit het formulier opgehaald via $_POST.
+Daarna wordt met trim() onnodige spaties aan het begin en eind van de input verwijderd.
+
+```php
+$data = [
+    'emailadres' => trim($_POST['emailadres']),
+    'wachtwoord' => trim($_POST['wachtwoord']),
+    'wachtwoord_herhalen' => trim($_POST['wachtwoord_herhalen'])
+];
+```
+
+Vervolgens wordt er gekeken of de wachtwoord lang genoeg is(minimaal 8 characters)
+dit word gedaan met 
+```php
+(strlen($data['wachtwoord']) < 8)
+```
+
+daarna word er gekeken naar of de wachtwoord en herhaalde wachtwoord overeen komen
+
+hierna word er gekeken of de ingevoerde email adress al bestaat in de database
+
+daarna word de wachtwoord gehasht
+
+en tot slot word de registratie functie in de model aangeroept zodat de gegevens echt in de database komen te staan.
+
+
+## Inloggen:
+In deze functie wordt gekeken of het formulier goed is ingevuld. Dus of je wel echt een e-mailadres én wachtwoord hebt ingevuld. Zo niet, dan krijg je een foutmelding en word je teruggestuurd.
+
+```php
+if (!isset($_POST['emailadres']) || !isset($_POST['wachtwoord'])) {
+    $_SESSION['error'] = 'Vul alle velden in aub.';
+    header('Location: /login/klant/');
+    exit();
+}
+```
+
+Daarna worden de gegevens een beetje schoongemaakt met trim() (spaties weghalen) en htmlspecialchars() (zodat iemand geen rare HTML in kan voeren).
+
+```php
+$data = [
+    'emailadres' => htmlspecialchars(trim($_POST['emailadres'])),
+    'wachtwoord' => trim($_POST['wachtwoord'])
+];
+```
+
+Dan zoekt het script of er een gebruiker bestaat met dat e-mailadres. Als dat zo is, wordt gekeken of het wachtwoord klopt (met password_verify, dus hij vergelijkt het ingevulde wachtwoord met de gehashte uit de database). Als alles klopt, wordt de gebruiker ingelogd met createKlantSession().
+
+Als het wachtwoord niet klopt of de gebruiker niet bestaat, krijg je een foutmelding.
+
+```php
+$gebruiker = $this->klantModel->zoekKlantEmail($data['emailadres']);
+if ($gebruiker) {
+    // Verifieer wachtwoord tegen gehashte versie in database
+    if (password_verify($data['wachtwoord'], $gebruiker->wachtwoord)) {
+        // Start sessie na succesvolle login en update login status
+        $this->createKlantSession($gebruiker);
+    } else {
+        $_SESSION['error'] = 'Onjuist wachtwoord.';
+        header('Location: /login/klant/');
+        exit();
+    }
+} else {
+    $_SESSION['error'] = 'Geen gebruiker gevonden met dit e-mailadres.';
+    header('Location: /login/klant/');
+    exit();
+}
+```
+
+## createKlantSession($gebruiker)
+Als het inloggen is gelukt, worden hier de sessiegegevens klaargezet:
+ID van de klant
+e-mailadres
+naam
+
+```php
+$_SESSION['klant_id'] = $gebruiker->Id;
+$_SESSION['emailadres'] = $gebruiker->emailadres;
+$_SESSION['naam'] = $gebruiker->naam;
+```
+
+Ook wordt er in de database gezet dat deze klant nu ingelogd is en op welk tijdstip dat gebeurde (NOW()). Daarna wordt je doorgestuurd naar de homepage.
+```php
+//eerst de query maken
+$stmt = $this->klantModel->getDbConnection()->prepare("UPDATE klant_acc SET Ingelogd = 1, laatstingelogd = NOW() WHERE Id = :id");
+//Id linken aan de session klant_id
+$stmt->bindParam(':id', $gebruiker->Id, PDO::PARAM_INT);
+//query uitvoeren
+$stmt->execute();
+```
+
+## uitloggen
+Als je uitlogt, checkt het script eerst of je bent ingelogd (dus of er een klant_id is).
+Zo ja:
+Dan zet hij in de database dat je bent uitgelogd, inclusief de tijd.
+Daarna worden alle sessiegegevens weggehaald.
+Tot slot wordt je teruggestuurd naar de homepage.
+
+```php
+public function uitloggen() {
+    if (isset($_SESSION['klant_id'])) {
+        $stmt = $this->klantModel->getDbConnection()->prepare("UPDATE klant_acc SET Ingelogd = 0, laatstuitgelogd = NOW() WHERE Id = :id");
+        $stmt->bindParam(':id', $_SESSION['klant_id'], PDO::PARAM_INT);
+        $stmt->execute();
+        
+        unset($_SESSION['klant_id']);
+        unset($_SESSION['emailadres']);
+        session_destroy();
+    }
+
+    // Vernietig de sessie
+    session_start();
+    session_unset();
+    session_destroy();
+
+    // Stuur de gebruiker naar de homepagina
+    header('Location: /index.php');
+    exit();
+}
+```
+
+
+**verder ga ik niet alle klant functies uitleggen**
+
+# MODEL UITLEG:
+
+# TRY CATCH GEBRUIK:
+ik weet dat ik geen try catches heb gebruikt, dit omdat ik niet wist hoe en of waar.
+ik had ook niet genoeg tijd om dit allemaal nog te fixen, en zoals arjan zelf heeft gezegd "Het is maar een prototype, zolang alles maar werkt is het goed." dus denk ik dat de code niet perfect hoeft te zijn.
+
+
+## getDbConnection
+Er was een bug dat er geen data opgehaald kon worden. Ik wist niet waar het aan lag, dus ik heb AI gevraagd om mee te kijken. Ik legde het probleem uit, en kreeg dit terug:
+
+```php
+public function getDbConnection() {
+    return $this->db->getConnection();
+}
+```
+Ik heb dit gewoon overgenomen, het werkt nu, dus ik heb het zo gelaten.
+
+## __construct
+
+```php
+public function __construct() {
+    $this->db = new Database();
+}
+```
+Dit zorgt ervoor dat elke keer als je dit model aanroept, er automatisch een databaseverbinding klaargezet wordt. Stond al in de voorbeeldcode en ik heb dit gewoon zo gelaten.
+
+
+## zoekKlantEmail($emailadres)
+```php
+public function zoekKlantEmail($emailadres) {
+    $this->db->query('SELECT * FROM klant_acc WHERE emailadres = :emailadres');
+    $this->db->bind(':emailadres', $emailadres);
+
+    $row = $this->db->single();
+
+    if ($this->db->rowCount() > 0) {
+        return $row; // Retourneer de gegevens van de gebruiker
+    } else {
+        return false; // E-mailadres bestaat niet
+    }
+}
+```
+Deze functie zoekt een klant in de database op basis van het ingevoerde e-mailadres. Als die bestaat, krijg je de hele rij met info van die klant terug. Zo niet, dan gewoon false. Heel handig voor het inloggen bijvoorbeeld.
+
+
+## registreren($data)
+```php
+public function registreren($data) {
+    $this->db->query('INSERT INTO klant_acc (emailadres, wachtwoord, DatumAangemaakt, DatumGewijzigd) VALUES (:emailadres, :wachtwoord, SYSDATE(6), SYSDATE(6))');
+    $this->db->bind(':emailadres', $data['emailadres']);
+    $this->db->bind(':wachtwoord', $data['wachtwoord']);
+
+    if ($this->db->execute()) {
+        return true;
+    } else {
+        return false;
+    }
+}
+```
+Deze functie registreert een nieuwe klant. Dus zet een nieuw account in de database. Wachtwoord is al gehasht voordat deze functie wordt aangeroepen. Als alles goed gaat, krijg je true. Zo niet, false. Simpel zat.
+
+
+## inloggen($emailadres, $wachtwoord)
+```php
+public function inloggen($emailadres, $wachtwoord) {
+    $row = $this->zoekKlantEmail($emailadres);
+    if($row == false) return false; //email niet gevonden
+
+    $hashedPassword = $row->wachtwoord;
+    if (password_verify($wachtwoord, $hashedPassword)) {
+        return true; // Password is correct
+    } else {
+        return false; // Password is incorrect
+    }
+}
+```
+Dit is een aparte functie om het wachtwoord te checken. Hij haalt eerst de gegevens op via zoekKlantEmail() en vergelijkt daarna het ingevoerde wachtwoord met de gehashte versie. Werkt prima, maar eigenlijk gebruik ik deze niet meer omdat ik dat nu al in de controller regel.
